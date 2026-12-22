@@ -1,5 +1,6 @@
 {
   "name": "MarginGuard",
   "description": "Automated parts-to-invoice reconciliation and item cost enrichment that connects truck stock, purchase orders, and catalog costs to completed jobs.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

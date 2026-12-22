@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-nav: "Space Grotesk", "Manrope", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-cd-black: #030509;
+  --color-cd-midnight: #080f1d;
+  --color-cd-surface: #101827;
+  --color-cd-ivory: #f4f3ef;
+  --color-cd-muted: #929cab;
+  --color-cd-silver: #d9e0e8;
+  --color-cd-platinum: #aab7c8;
+  --color-cd-gold: #c8a96b;
+  --color-cd-blue: #315d91;
+  --color-cd-violet: #6550a0;
+  --color-cd-border: #252f3d;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Core */
+  --cd-black: #030509;
+  --cd-midnight: #080f1d;
+  --cd-surface: #101827;
+
+  /* Typography */
+  --cd-ivory: #f4f3ef;
+  --cd-muted: #929cab;
+  --cd-silver: #d9e0e8;
+
+  /* Accents */
+  --cd-platinum: #aab7c8;
+  --cd-gold: #c8a96b;
+  --cd-blue: #315d91;
+  --cd-violet: #6550a0;
+
+  /* Borders */
+  --cd-border: #252f3d;
+
+  /* Fonts */
+  --cd-heading: "Cormorant Garamond", Georgia, serif;
+  --cd-display: "Instrument Serif", Georgia, serif;
+  --cd-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --cd-nav: "Space Grotesk", "Manrope", sans-serif;
+  --cd-label: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Layout */
+  --cd-radius: 14px;
+  --cd-section-space: 120px;
+  --cd-container: 1440px;
+
+  /* Effects */
+  --cd-transition: 400ms ease;
+  --cd-shadow: 0 20px 60px rgba(0, 0, 0, 0.34);
+}
+
+html,
+body {
+  font-family: var(--cd-body);
+  background-color: var(--cd-black);
+  color: var(--cd-ivory);
+}
+
+.cd-cosmic-canvas {
+  background-color: #030509;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 12% 0%, rgba(49, 93, 145, 0.14), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 92% 8%, rgba(101, 80, 160, 0.10), transparent 60%),
+    linear-gradient(180deg, #030509 0%, #080f1d 55%, #030509 100%);
+}
+
+.cd-heading {
+  font-family: var(--cd-heading);
+  letter-spacing: -0.015em;
+}
+
+.cd-display {
+  font-family: var(--cd-display);
+}
+
+.cd-nav-font {
+  font-family: var(--cd-nav);
+}
+
+.cd-micro {
+  font-family: var(--cd-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tabular {
+  font-family: var(--cd-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-card {
+  background: linear-gradient(180deg, rgba(16, 24, 39, 0.82) 0%, rgba(8, 15, 29, 0.9) 100%);
+  border: 1px solid #252f3d;
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.34);
+  transition: border-color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
+}
+
+.cd-card-interactive:hover {
+  border-color: rgba(170, 183, 200, 0.42);
+  transform: translateY(-1px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.cd-glass-bar {
+  background: rgba(8, 15, 29, 0.78);
+  border-color: #252f3d;
+  backdrop-filter: blur(14px);
+}
+
+.cd-btn-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(200, 169, 107, 0.65);
+  background: linear-gradient(135deg, rgba(200, 169, 107, 0.22) 0%, rgba(16, 24, 39, 0.95) 100%);
+  color: #f4f3ef;
+  border-radius: 10px;
+  transition: border-color 350ms ease, background 350ms ease, box-shadow 350ms ease;
+}
+
+.cd-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(217, 224, 232, 0.16) 50%, transparent 75%);
+  transform: translateX(-110%);
+  transition: transform 650ms ease;
+  pointer-events: none;
+}
+
+.cd-btn-primary:hover::after {
+  transform: translateX(110%);
+}
+
+.cd-btn-primary:hover {
+  border-color: #c8a96b;
+  box-shadow: 0 0 24px rgba(200, 169, 107, 0.18);
+}
+
+.cd-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(170, 183, 200, 0.3);
+  background: rgba(16, 24, 39, 0.65);
+  color: #d9e0e8;
+  border-radius: 10px;
+  transition: border-color 300ms ease, background 300ms ease, color 300ms ease;
+}
+
+.cd-btn-secondary:hover {
+  border-color: rgba(217, 224, 232, 0.6);
+  background: rgba(217, 224, 232, 0.08);
+  color: #f4f3ef;
+}
+
+.cd-input {
+  background-color: rgba(3, 5, 9, 0.7);
+  border: 1px solid #252f3d;
+  color: #f4f3ef;
+  border-radius: 10px;
+  transition: border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.cd-input::placeholder {
+  color: #6b7687;
+}
+
+.cd-input:focus {
+  outline: none;
+  border-color: #aab7c8;
+  box-shadow: 0 0 0 2px rgba(49, 93, 145, 0.32);
+}
+
+.cd-input option {
+  background-color: #080f1d;
+  color: #f4f3ef;
+}
+
+.cd-light-realm {
+  background: linear-gradient(135deg, #f4f3ef 0%, #e7e9ee 100%);
+  color: #030509;
+  border: 1px solid rgba(170, 183, 200, 0.55);
+  border-radius: 14px;
+}
+
+@keyframes cdFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cd-reveal {
+  animation: cdFadeIn 450ms ease both;
+}
+
+@keyframes cdOrbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.cd-emblem-orbit {
+  transform-origin: 24px 24px;
+  animation: cdOrbit 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-reveal,
+  .cd-emblem-orbit,
+  .cd-btn-primary::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cd-card-interactive:hover {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body,
+  .cd-cosmic-canvas {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .cd-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}

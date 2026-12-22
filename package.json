@@ -3,15 +3,32 @@
   "version": "1.0.0",
   "description": "MarginGuard Parts & Cost Reconciler — Cloud Dynasty",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "tsc",
+    "build": "vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server.js",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "test": "tsx tests/engine.test.ts"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@google/genai": "^3.12.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "decimal.js": "^10.6.0",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
