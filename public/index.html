@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MarginGuard</title>
+    <meta
+      name="description"
+      content="Automated parts-to-invoice reconciliation and item cost enrichment that connects truck stock, purchase orders, and catalog costs to completed jobs."
+    />
+    <meta property="og:title" content="MarginGuard" />
+    <meta
+      property="og:description"
+      content="Automated parts-to-invoice reconciliation and item cost enrichment that connects truck stock, purchase orders, and catalog costs to completed jobs."
+    />
+    <style>
+      :root {
+        --bg: #0f1419;
+        --panel: #161d26;
+        --border: #263140;
+        --text: #e6edf3;
+        --muted: #8b99a8;
+        --accent: #3b82f6;
+        --danger: #ef4444;
+        --warn: #f59e0b;
+        --info: #38bdf8;
+        --ok: #10b981;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.5;
+      }
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 20px 48px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 22px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.45rem;
+        letter-spacing: 0.01em;
+      }
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button,
+      a.btn {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+        font-weight: 600;
+      }
+      button:hover,
+      a.btn:hover {
+        filter: brightness(1.1);
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .kpi {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .kpi .label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+      .kpi .value {
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi.leakage .value {
+        color: var(--danger);
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+      .tab {
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 10px 14px;
+      }
+      .tab.active {
+        color: var(--text);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .panel-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      td.notes {
+        white-space: normal;
+        min-width: 240px;
+        color: var(--muted);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .tag.missed_billable {
+        background: rgba(239, 68, 68, 0.16);
+        color: #fca5a5;
+      }
+      .tag.under_billed {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+      }
+      .tag.over_billed {
+        background: rgba(56, 189, 248, 0.16);
+        color: #7dd3fc;
+      }
+      .tag.cost_variance,
+      .tag.margin_alert,
+      .tag.zero_cost {
+        background: rgba(168, 85, 247, 0.16);
+        color: #d8b4fe;
+      }
+      .tag.matched {
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+      }
+      pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: var(--text);
+      }
+      textarea {
+        width: 100%;
+        min-height: 300px;
+        background: var(--bg);
+        color: var(--text);
+        border: none;
+        border-top: 1px solid var(--border);
+        padding: 14px;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        resize: vertical;
+      }
+      .hidden {
+        display: none;
+      }
+      .error-box {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid var(--danger);
+        color: #fecaca;
+        padding: 10px 14px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        font-size: 0.85rem;
+      }
+      .meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>MarginGuard — Parts &amp; Cost Reconciler</h1>
+          <p class="subtitle">
+            Cloud Dynasty · Beyond Boundaries. Beyond Time.
+          </p>
+        </div>
+        <div class="actions">
+          <button id="btn-run-demo" class="primary" type="button">
+            Run Demo Reconciliation
+          </button>
+          <a class="btn" href="/api/reports/latest.txt" target="_self"
+            >TXT Report</a
+          >
+          <a class="btn" href="/api/reports/latest.json" target="_self"
+            >JSON Export</a
+          >
+        </div>
+      </header>
+
+      <div id="error-box" class="error-box hidden"></div>
+
+      <section class="kpi-grid" id="kpi-grid"></section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="records" type="button">
+          Reconciliation Detail
+        </button>
+        <button class="tab" data-tab="jobs" type="button">Summary by Job</button>
+        <button class="tab" data-tab="report" type="button">Text Report</button>
+        <button class="tab" data-tab="custom" type="button">
+          Run Custom Payload
+        </button>
+      </nav>
+
+      <div id="tab-records" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <span>Enriched Usage &amp; Discrepancies</span>
+            <span class="meta" id="run-meta"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Job</th>
+                  <th>Part</th>
+                  <th class="num">Used</th>
+                  <th class="num">Inv Qty</th>
+                  <th class="num">Cat Cost</th>
+                  <th class="num">PO Cost</th>
+                  <th class="num">Eff Cost</th>
+                  <th class="num">Inv Cost</th>
+                  <th class="num">Margin %</th>
+                  <th class="num">Missed $</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="records-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-jobs" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header"><span>Summary by Job</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th class="num">Usage Lines</th>
+                  <th class="num">Matched</th>
+                  <th class="num">Missed / Under-Billed</th>
+                  <th class="num">Est. Leakage</th>
+                </tr>
+              </thead>
+              <tbody id="jobs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-report" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <span>reconciliation_report.txt</span>
+          </div>
+          <pre id="report-text"></pre>
+        </div>
+      </div>
+
+      <div id="tab-custom" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <span>Custom JSON Input (POST /api/reconcile)</span>
+            <div class="actions">
+              <button id="btn-load-sample" type="button">Load Sample</button>
+              <button id="btn-run-custom" class="primary" type="button">
+                Reconcile Payload
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="custom-input"
+            spellcheck="false"
+            aria-label="Reconciliation JSON input"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function esc(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showError(msg) {
+        const box = document.getElementById("error-box");
+        if (!msg) {
+          box.classList.add("hidden");
+          box.textContent = "";
+        } else {
+          box.textContent = msg;
+          box.classList.remove("hidden");
+        }
+      }
+
+      function money(v) {
+        if (v === null || v === undefined) return "—";
+        const n = Number(v);
+        if (!Number.isFinite(n)) return "—";
+        return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function renderResult(data) {
+        const s = data.summary || {};
+        const kpis = [
+          { label: "Jobs Processed", value: s.jobs_processed ?? 0 },
+          { label: "Usage Lines", value: s.total_usage_lines ?? 0 },
+          { label: "Matched", value: s.matched_lines ?? 0 },
+          { label: "Missed Billables", value: s.missed_billables ?? 0 },
+          { label: "Under-Billed", value: s.under_billed ?? 0 },
+          { label: "Over-Billed", value: s.over_billed ?? 0 },
+          { label: "Cost Variances", value: s.cost_variances ?? 0 },
+          {
+            label: "Est. Leakage",
+            value: money(s.total_estimated_leakage ?? 0),
+            cls: "leakage",
+          },
+        ];
+
+        document.getElementById("kpi-grid").innerHTML = kpis
+          .map(
+            (k) =>
+              `<div class="kpi ${k.cls || ""}"><div class="label">${esc(k.label)}</div><div class="value">${esc(k.value)}</div></div>`
+          )
+          .join("");
+
+        document.getElementById("run-meta").textContent =
+          `Run ${data.run_id} · ${data.run_at}`;
+
+        const records = [...(data.records || [])].sort((a, b) => {
+          const an = a.discrepancy === null ? 1 : 0;
+          const bn = b.discrepancy === null ? 1 : 0;
+          if (an !== bn) return an - bn;
+          if (a.job_id !== b.job_id) return a.job_id.localeCompare(b.job_id);
+          return a.part_number.localeCompare(b.part_number);
+        });
+
+        document.getElementById("records-body").innerHTML = records
+          .map((r) => {
+            const tagKey = r.discrepancy || "matched";
+            const tagLabel = r.discrepancy
+              ? r.discrepancy.replace(/_/g, " ")
+              : "matched";
+            return `<tr>
+              <td><span class="tag ${esc(tagKey)}">${esc(tagLabel)}</span></td>
+              <td>${esc(r.job_id)}</td>
+              <td><strong>${esc(r.part_number)}</strong></td>
+              <td class="num">${esc(r.quantity_used)}</td>
+              <td class="num">${esc(r.invoice_qty ?? "—")}</td>
+              <td class="num">${esc(r.catalog_unit_cost ?? "—")}</td>
+              <td class="num">${esc(r.po_unit_cost ?? "—")}</td>
+              <td class="num">${esc(r.effective_unit_cost ?? "—")}</td>
+              <td class="num">${esc(r.invoice_unit_cost ?? "—")}</td>
+              <td class="num">${r.margin_pct !== null ? esc(r.margin_pct) + "%" : "—"}</td>
+              <td class="num">${r.estimated_missed_revenue ? money(r.estimated_missed_revenue) : "—"}</td>
+              <td class="notes">${esc(r.notes ?? "")}</td>
+            </tr>`;
+          })
+          .join("");
+
+        const jobEntries = Object.entries(data.summary_by_job || {}).sort(
+          ([a], [b]) => a.localeCompare(b)
+        );
+        document.getElementById("jobs-body").innerHTML = jobEntries
+          .map(
+            ([jobId, info]) => `<tr>
+              <td><strong>${esc(jobId)}</strong></td>
+              <td class="num">${esc(info.usage_lines)}</td>
+              <td class="num">${esc(info.matched)}</td>
+              <td class="num">${esc(info.missed)}</td>
+              <td class="num">${money(info.leakage)}</td>
+            </tr>`
+          )
+          .join("");
+
+        document.getElementById("report-text").textContent =
+          data.report_text || "";
+      }
+
+      async function loadLatest() {
+        try {
+          showError("");
+          const res = await fetch("/api/reports/latest");
+          if (!res.ok) throw new Error("Failed to load latest report");
+          renderResult(await res.json());
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      async function runDemo() {
+        try {
+          showError("");
+          const res = await fetch("/api/reconcile/demo");
+          if (!res.ok) throw new Error("Failed to run demo reconciliation");
+          renderResult(await res.json());
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      async function loadSampleIntoEditor() {
+        try {
+          showError("");
+          const res = await fetch("/api/sample");
+          if (!res.ok) throw new Error("Failed to load sample payload");
+          document.getElementById("custom-input").value = JSON.stringify(
+            await res.json(),
+            null,
+            2
+          );
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      async function runCustom() {
+        try {
+          showError("");
+          const raw = document.getElementById("custom-input").value;
+          const payload = JSON.parse(raw);
+          const res = await fetch("/api/reconcile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || "Reconciliation failed");
+          }
+          renderResult(data);
+          switchTab("records");
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll(".tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === name);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== "tab-" + name);
+        });
+      }
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      document
+        .getElementById("btn-run-demo")
+        .addEventListener("click", runDemo);
+      document
+        .getElementById("btn-load-sample")
+        .addEventListener("click", loadSampleIntoEditor);
+      document
+        .getElementById("btn-run-custom")
+        .addEventListener("click", runCustom);
+
+      loadLatest();
+      loadSampleIntoEditor();
+    </script>
+  </body>
+</html>
