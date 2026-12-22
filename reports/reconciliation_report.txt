@@ -1,0 +1,34 @@
+========================================================================
+  MARGINGUARD — PARTS & COST RECONCILER
+  Cloud Dynasty  ·  Beyond Boundaries. Beyond Time.
+========================================================================
+  Run ID          : bac50e21
+  Run At (UTC)    : 2026-12-22T10:19:23.289067+00:00Z
+  Jobs Processed  : 4
+  Usage Lines     : 9
+  Matched         : 4
+  Missed Billables: 3
+  Under-Billed    : 1
+  Over-Billed     : 1
+  Cost Variances  : 4
+  Est. Leakage    : $167.48
+------------------------------------------------------------------------
+  DISCREPANCY DETAIL
+------------------------------------------------------------------------
+  [COST_VARIANCE     ] Job JOB-1001 | Part BRK-PAD-F | Qty used 1 | Inv qty 1 | Eff cost 42.50 | Missed $0
+      → Cost variance: effective 42.50 vs invoice 45.00.
+  [COST_VARIANCE     ] Job JOB-1001 | Part FIL-2040 | Qty used 2 | Inv qty 2 | Eff cost 11.80 | Missed $0
+      → Cost variance: effective 11.80 vs invoice 12.50.
+  [MISSED_BILLABLE   ] Job JOB-1001 | Part SPARK-IR | Qty used 4 | Inv qty 0 | Eff cost 7.95 | Missed $66.00
+      → Part used (4) but not present on invoice.
+  [COST_VARIANCE     ] Job JOB-1002 | Part AIR-CABIN | Qty used 1 | Inv qty 1 | Eff cost 9.40 | Missed $0
+      → Cost variance: effective 9.40 vs invoice 15.00.
+  [UNDER_BILLED      ] Job JOB-1002 | Part BELT-6PK | Qty used 2 | Inv qty 1 | Eff cost 17.90 | Missed $39.50
+      → Under-billed: used 2, invoiced 1.; Cost variance: effective 17.90 vs invoice 18.75.
+  [MISSED_BILLABLE   ] Job JOB-1003 | Part HOSE-RAD | Qty used 1 | Inv qty 0 | Eff cost 14.00 | Missed $32.00
+      → Part used (1) but not present on invoice.
+  [MISSED_BILLABLE   ] Job JOB-1003 | Part WPR-22 | Qty used 2 | Inv qty 0 | Eff cost 6.50 | Missed $29.98
+      → Part used (2) but not present on invoice.
+  [OVER_BILLED       ] Job JOB-1004 | Part BULB-H11 | Qty used 1 | Inv qty 2 | Eff cost 11.00 | Missed $0
+      → Over-billed: used 1, invoiced 2.
+========================================================================
